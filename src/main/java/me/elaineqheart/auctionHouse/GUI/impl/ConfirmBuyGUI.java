@@ -144,7 +144,9 @@ public class ConfirmBuyGUI extends InventoryGUI{
                         }
                     }
                     if (SettingManager.autoCollect && Bukkit.getOnlinePlayers().contains(Bukkit.getPlayer(note.getPlayerUUID()))) {
-                        Bukkit.getScheduler().runTaskAsynchronously(AuctionHouse.getPlugin(), () -> CollectSoldItemGUI.collect
+                        // Main thread: collect() rewrites the note, and off-thread it could overwrite a purchase
+                        // made at the same moment, putting already sold items back on the auction.
+                        Bukkit.getScheduler().runTask(AuctionHouse.getPlugin(), () -> CollectSoldItemGUI.collect
                                 (Bukkit.getOfflinePlayer(note.getPlayerUUID()), note.getNoteID(), item.getAmount(), note.getSoldPrice())
                         );
                     }
